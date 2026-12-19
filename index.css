@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0; overflow-x: hidden; color: #e6eeff; font-family: Outfit, "Noto Sans Devanagari", system-ui, sans-serif;
+  background-color: #050b1c;
+  background-image:
+    radial-gradient(900px 420px at 85% -10%, rgba(34, 211, 238, 0.16), transparent 60%),
+    radial-gradient(700px 380px at -10% 10%, rgba(59, 130, 246, 0.18), transparent 60%),
+    linear-gradient(180deg, #050b1c 0%, #081229 100%);
+  background-attachment: fixed;
+}
+.card { background: linear-gradient(180deg, rgba(20, 38, 77, 0.72), rgba(13, 27, 58, 0.72)); border: 1px solid rgba(80, 130, 220, 0.22); border-radius: 1.1rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: .6rem 1rem; border-radius: .9rem; font-weight: 600; transition: transform .12s, filter .12s, opacity .12s; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: linear-gradient(135deg, #22d3ee, #3b82f6); color: #03111f; box-shadow: 0 6px 22px -8px rgba(34, 211, 238, .7); }
+.btn-ghost { background: rgba(29, 53, 99, .6); border: 1px solid rgba(110, 160, 240, .3); color: #dbe8ff; }
+.btn-amber { background: linear-gradient(135deg, #fbbf24, #f97316); color: #281500; }
+.btn-red { background: linear-gradient(135deg, #f87171, #dc2626); color: #fff; }
+.btn-green { background: linear-gradient(135deg, #34d399, #10b981); color: #02150d; }
+.input { width: 100%; min-height: 2.75rem; padding: .5rem .8rem; border-radius: .8rem; background: #081229; border: 1px solid rgba(110, 160, 240, .3); color: #e6eeff; }
+.input:focus, .btn:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; }
+.chip { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 600; }
+.lane { height: 4px; background-image: repeating-linear-gradient(90deg, #fbbf24 0 18px, transparent 18px 32px); opacity: .85; border-radius: 4px; }
+.tabs { scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
