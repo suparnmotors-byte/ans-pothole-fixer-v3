@@ -35,7 +35,7 @@ const SCHEMA = {
     estimated_length_cm: NUM,
     estimated_width_cm: NUM,
     estimated_depth_cm: NUM,
-    shape: { type: "STRING", enum: ["regular", "irregular"], nullable: true },
+    shape: { type: "STRING", nullable: true },
     severity: { type: "STRING", enum: ["none", "minor", "major", "critical"] },
     reason_en: { type: "STRING" },
     reason_hi: { type: "STRING" }
@@ -43,6 +43,7 @@ const SCHEMA = {
   required: ["is_road_surface", "photo_quality", "what_is_seen", "category", "is_real_pothole", "confidence", "surface_condition", "water_present", "mud_present", "polythene_or_plastic_present", "garbage_present", "road_type", "whole_road_damaged", "severity", "reason_en", "reason_hi"]
 };
 
+const HINT = "Return ONE JSON object with exactly these keys: is_road_surface(bool), photo_quality(clear|unclear), what_is_seen(string), category(pothole|speed_breaker|garbage_dump|mud_patch|plastic_waste|waterlogged_pothole|crack_only|smooth_road|not_a_road), is_real_pothole(bool), confidence(0-100 integer), surface_condition(dry|wet|muddy|waterlogged), water_present(bool), mud_present(bool), polythene_or_plastic_present(bool), garbage_present(bool), road_type(highway|local_road|unknown), whole_road_damaged(bool), estimated_length_cm(number|null), estimated_width_cm(number|null), estimated_depth_cm(number|null), shape(regular|irregular|null), severity(none|minor|major|critical), reason_en(string), reason_hi(string, Devanagari).";
 export function getModels() { return MODELS.slice(); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const err = (status, error, detail) => ({ status, body: { error, detail } });
@@ -76,16 +77,17 @@ export async function analyzeCore(input, apiKey) {
     let timedOut = false;
 
     outer: for (const model of order) {
-      let useThinking = true;
+      let useThinking = true, useSchema = true;
       for (let attempt = 0; attempt < 4; attempt++) {
         if (left() < MIN_LEFT_MS) { timedOut = true; break outer; }
-        const gen = { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0.2, maxOutputTokens: 900 };
+        const gen = { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 900 };
+        if (useSchema) gen.responseSchema = SCHEMA;
         if (useThinking) gen.thinkingConfig = { thinkingBudget: 0 };
         const payload = {
           systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
           contents: [{ role: "user", parts: [
             { inlineData: { mimeType, data: imageBase64 } },
-            { text: "Inspect this photo. Write reason_en in English and reason_hi in Hindi (Devanagari). UI language: " + lang }
+            { text: "Inspect this photo. Write reason_en in English and reason_hi in Hindi (Devanagari). UI language: " + lang + (useSchema ? "" : " " + HINT) }
           ] }],
           generationConfig: gen
         };
@@ -126,7 +128,9 @@ export async function analyzeCore(input, apiKey) {
           let msg = "";
           try { msg = JSON.parse(text).error.message || ""; } catch (_) { msg = text.slice(0, 160); }
           tried.push(model + ":" + status + (msg ? "(" + msg.slice(0, 140) + ")" : ""));
-          if (status === 400 && useThinking && /thinking/i.test(msg)) { useThinking = false; continue; }
+          if (status === 400 && /API key/i.test(msg)) break;
+          if (status === 400 && useThinking) { useThinking = false; continue; }
+          if (status === 400 && useSchema) { useSchema = false; continue; }
           if (status === 404) { if (lastGood === model) lastGood = null; break; }
           if (status === 400 || status === 401 || status === 403) break;
         }
